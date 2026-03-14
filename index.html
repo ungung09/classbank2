@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>퍼펙트 은행 (Pect Bank)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti (폭죽 효과) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Share+Tech+Mono&display=swap');
+        
+        body {
+            background-color: #f3f4f6; /* 아주 연한 회색 (모바일 앱 배경 느낌) */
+            color: #1e293b;
+            font-family: 'Noto Sans KR', sans-serif;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .lcd-font {
+            font-family: 'Share Tech Mono', monospace;
+            letter-spacing: 0.1em;
+        }
+
+        /* 부드러운 스크롤바 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        /* 모달 배경 블러 효과 */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.2s ease-out;
+        }
+        
+        .modal-content {
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        /* 숨김 처리 클래스 */
+        .hidden-view { display: none !important; }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center p-0 sm:p-4">
+
+    <!-- 메인 앱 컨테이너 (모바일 화면 비율) -->
+    <div class="w-full h-full sm:max-w-[400px] sm:h-[850px] bg-white sm:rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.08)] flex flex-col overflow-hidden relative border-0 sm:border-[6px] border-slate-100">
+        
+        <!-- 상단 헤더 -->
+        <div class="px-6 pt-8 pb-4 bg-white flex justify-between items-center z-10 sticky top-0">
+            <div class="text-blue-600 text-xl font-black tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-piggy-bank text-2xl"></i>
+                <span>퍼펙트 은행</span>
+            </div>
+            <button id="btn-teacher-mode" class="w-10 h-10 rounded-full bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-colors flex items-center justify-center" onclick="showTeacherLogin()">
+                <i class="fa-solid fa-user-tie"></i>
+            </button>
+        </div>
+
+        <!-- 1. 로그인 스크린 -->
+        <div id="view-login" class="flex-1 flex flex-col bg-white z-10 overflow-hidden">
+            <div class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mb-6">
+                    <i class="fa-solid fa-lock text-3xl text-blue-500"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">로그인 해주세요</h2>
+                <p class="text-slate-500 text-sm mb-10">학생번호와 비밀번호를 입력하세요.</p>
+                
+                <div class="w-full max-w-[260px] space-y-4">
+                    <!-- 학생번호 입력칸 -->
+                    <div class="bg-slate-50 p-4 rounded-2xl flex justify-between items-center border border-slate-100">
+                        <span class="text-slate-500 font-bold text-sm">학생 번호</span>
+                        <span id="display-id" class="lcd-font text-2xl text-blue-600 font-bold">_ _</span>
+                    </div>
+                    <!-- 비밀번호 입력칸 -->
+                    <div class="bg-slate-50 p-4 rounded-2xl flex justify-between items-center border border-slate-100">
+                        <span class="text-slate-500 font-bold text-sm">비밀 번호</span>
+                        <span id="display-pin" class="text-2xl text-blue-600 font-black tracking-[0.2em] mt-1">_ _ _ _</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 숫자 키패드 (토스 스타일) -->
+            <div class="px-4 pb-8 pt-2 bg-white">
+                <div class="grid grid-cols-3 gap-y-2 gap-x-2">
+                    <button onclick="inputNumpad('1')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">1</button>
+                    <button onclick="inputNumpad('2')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">2</button>
+                    <button onclick="inputNumpad('3')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">3</button>
+                    <button onclick="inputNumpad('4')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">4</button>
+                    <button onclick="inputNumpad('5')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">5</button>
+                    <button onclick="inputNumpad('6')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">6</button>
+                    <button onclick="inputNumpad('7')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">7</button>
+                    <button onclick="inputNumpad('8')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">8</button>
+                    <button onclick="inputNumpad('9')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">9</button>
+                    <button onclick="inputNumpad('clear')" class="text-slate-400 text-lg py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-bold"><i class="fa-solid fa-delete-left"></i></button>
+                    <button onclick="inputNumpad('0')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">0</button>
+                    <button onclick="attemptLogin()" class="text-blue-600 text-lg py-4 rounded-2xl hover:bg-blue-50 active:bg-blue-100 transition font-bold">확인</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 학생 대시보드 스크린 -->
+        <div id="view-dashboard" class="hidden-view flex-1 flex flex-col bg-slate-50 z-10">
+            <div class="px-6 py-2 bg-white rounded-b-3xl shadow-sm z-20">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <span class="text-xs text-slate-400 font-bold block mb-1">내 통장</span>
+                        <div class="text-lg font-bold text-slate-800"><span id="dash-id" class="text-blue-600">00</span>번 학생</div>
+                    </div>
+                    <button onclick="logout()" class="text-slate-400 bg-slate-100 px-3 py-1.5 rounded-full text-xs font-bold hover:bg-slate-200 transition">로그아웃</button>
+                </div>
+
+                <!-- 잔액 카드 -->
+                <div class="bg-blue-600 rounded-2xl p-6 text-white shadow-[0_10px_20px_rgba(37,99,235,0.2)] mb-2 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-5 rounded-full -mr-10 -mt-10 pointer-events-none"></div>
+                    <p class="text-blue-100 font-medium text-sm mb-2 opacity-80">현재 잔액 (Pect)</p>
+                    <div class="flex items-baseline gap-1">
+                        <span class="lcd-font text-4xl font-bold tracking-tight" id="dash-balance">0</span>
+                        <span class="text-lg font-bold text-blue-200">P</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 하단 버튼 (입출금) -->
+            <div class="px-6 py-5 grid grid-cols-2 gap-3">
+                <button onclick="showTransaction('deposit')" class="bg-white text-slate-700 py-4 rounded-2xl shadow-sm border border-slate-100 font-bold flex flex-col items-center justify-center gap-2 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-100 transition group">
+                    <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center group-hover:bg-blue-100 transition">
+                        <i class="fa-solid fa-arrow-down-long text-xl"></i>
+                    </div>
+                    입금하기
+                </button>
+                <button onclick="showTransaction('withdraw')" class="bg-white text-slate-700 py-4 rounded-2xl shadow-sm border border-slate-100 font-bold flex flex-col items-center justify-center gap-2 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-100 transition group">
+                    <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center group-hover:bg-rose-100 transition">
+                        <i class="fa-solid fa-arrow-up-long text-xl"></i>
+                    </div>
+                    출금하기
+                </button>
+            </div>
+
+            <!-- 최근 거래 내역 -->
+            <div class="flex-1 bg-white mt-2 rounded-t-3xl p-6 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex flex-col">
+                <h3 class="text-slate-800 font-bold text-base mb-4">최근 거래 내역</h3>
+                <div class="flex-1 overflow-y-auto space-y-4" id="dash-logs">
+                    <!-- 거래 내역 아이템 템플릿 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 입출금 스크린 -->
+        <div id="view-transaction" class="hidden-view flex-1 flex flex-col bg-white z-10">
+            <div class="px-6 py-4 flex items-center border-b border-slate-50">
+                <button onclick="showDashboard()" class="text-slate-400 hover:text-slate-800 transition w-8 h-8 flex items-center justify-center -ml-2">
+                    <i class="fa-solid fa-chevron-left text-lg"></i>
+                </button>
+                <h2 id="trans-title" class="flex-1 text-center pr-6 text-lg font-bold text-slate-800">입금하기</h2>
+            </div>
+            
+            <div class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                <p class="text-slate-500 font-medium mb-6">얼마를 <span id="trans-action-text">입금</span>할까요?</p>
+                
+                <div class="w-full text-center">
+                    <div class="flex justify-center items-baseline gap-1 mb-2">
+                        <span id="trans-amount" class="lcd-font text-5xl font-bold text-slate-800">0</span>
+                        <span class="text-2xl font-bold text-slate-400">P</span>
+                    </div>
+                    <p id="trans-warning" class="text-rose-500 font-bold text-sm h-5 opacity-0 transition-opacity">잔액이 부족합니다.</p>
+                </div>
+            </div>
+            
+            <!-- 숫자 키패드 -->
+            <div class="px-4 pb-8 bg-slate-50 pt-4 rounded-t-3xl">
+                <div class="grid grid-cols-3 gap-y-2 gap-x-2">
+                    <button onclick="inputAmount('1')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-white hover:shadow-sm transition font-medium">1</button>
+                    <button onclick="inputAmount('2')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-white hover:shadow-sm transition font-medium">2</button>
+                    <button onclick="inputAmount('3')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-white hover:shadow-sm transition font-medium">3</button>
+                    <button onclick="inputAmount('4')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-white hover:shadow-sm transition font-medium">4</button>
+                    <button onclick="inputAmount('5')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-white hover:shadow-sm transition font-medium">5</button>
+                    <button onclick="inputAmount('6')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-white hover:shadow-sm transition font-medium">6</button>
+                    <button onclick="inputAmount('7')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-white hover:shadow-sm transition font-medium">7</button>
+                    <button onclick="inputAmount('8')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-white hover:shadow-sm transition font-medium">8</button>
+                    <button onclick="inputAmount('9')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-white hover:shadow-sm transition font-medium">9</button>
+                    <button onclick="inputAmount('clear')" class="text-slate-400 text-lg py-4 rounded-2xl hover:bg-white hover:shadow-sm transition font-bold"><i class="fa-solid fa-delete-left"></i></button>
+                    <button onclick="inputAmount('0')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-white hover:shadow-sm transition font-medium">0</button>
+                    <button onclick="processTransaction()" class="text-blue-600 text-lg py-4 rounded-2xl hover:bg-blue-100 transition font-bold">확인</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. 은행장(교사) 모드 스크린 -->
+        <div id="view-teacher" class="hidden-view flex-1 flex flex-col bg-slate-50 z-10">
+            <div class="px-6 pt-4 pb-2 flex justify-between items-center bg-white shadow-sm z-20">
+                <h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-user-shield text-blue-500 mr-2"></i>관리자 모드</h2>
+                <button onclick="logout()" class="text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full text-xs font-bold hover:bg-slate-200">닫기</button>
+            </div>
+
+            <!-- 설정 영역 -->
+            <div class="p-6 pb-2">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                    <h3 class="text-sm text-slate-800 font-bold mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-gear text-slate-400"></i> 이자 시스템 설정
+                    </h3>
+                    <div class="flex gap-3 items-end">
+                        <div class="flex-1">
+                            <label class="text-xs text-slate-500 font-medium block mb-1">주간 이율 (%)</label>
+                            <input type="number" id="config-rate" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800 font-bold text-center outline-none focus:border-blue-400 transition">
+                        </div>
+                        <div class="flex-1">
+                            <label class="text-xs text-slate-500 font-medium block mb-1">지급 주기 (일)</label>
+                            <input type="number" id="config-cycle" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800 font-bold text-center outline-none focus:border-blue-400 transition">
+                        </div>
+                        <button onclick="saveConfig()" class="bg-slate-800 hover:bg-slate-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md transition">저장</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 학생 잔액 목록 -->
+            <div class="flex-1 flex flex-col min-h-0 px-6 pb-6">
+                <div class="flex justify-between items-center mb-3 mt-2">
+                    <h3 class="text-sm text-slate-800 font-bold">전체 학생 현황</h3>
+                    <button onclick="loadTeacherData()" class="text-blue-500 text-xs font-bold bg-blue-50 px-3 py-1.5 rounded-full hover:bg-blue-100 transition"><i class="fa-solid fa-rotate-right mr-1"></i>새로고침</button>
+                </div>
+                <div class="flex-1 overflow-y-auto" id="teacher-students-list">
+                    <!-- 목록 렌더링 영역 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 커스텀 알림 모달 (alert, confirm 대체용) -->
+        <div id="custom-modal" class="hidden-view fixed inset-0 z-50 flex items-center justify-center modal-overlay p-6">
+            <div class="bg-white rounded-[2rem] p-6 w-full max-w-[320px] shadow-2xl modal-content flex flex-col text-center border border-slate-100">
+                <div id="modal-icon" class="w-14 h-14 rounded-full bg-blue-50 text-blue-500 mx-auto flex items-center justify-center mb-4 text-2xl">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+                <h3 id="modal-msg" class="text-slate-800 font-bold text-[15px] leading-relaxed mb-6 whitespace-pre-line break-keep">메시지 내용</h3>
+                <div id="modal-buttons" class="flex gap-2 w-full mt-auto">
+                    <!-- 버튼들이 동적으로 추가됩니다 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 로딩 오버레이 -->
+        <div id="loading-overlay" class="hidden-view absolute inset-0 bg-white/80 backdrop-blur-sm z-40 flex flex-col items-center justify-center">
+            <div class="w-12 h-12 border-4 border-blue-100 border-t-blue-500 rounded-full animate-spin mb-4"></div>
+            <p class="text-slate-600 font-bold text-sm" id="loading-text">처리 중입니다...</p>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * -------------------------------------------------------------------
+         * 환경 설정 (배포 시 URL 변경 필수)
+         * -------------------------------------------------------------------
+         */
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx4Kw2pMWGtayqUu--Di5TpOdDwL-UgRWkadcHx_p34XEx_oyGOtBw9OBOSpPOvYDY/exec"; 
+        
+        // ===================================================================
+        // 상태 관리 (State)
+        // ===================================================================
+        let state = {
+            loginId: "",
+            loginPin: "",
+            inputTarget: 'id', // 'id' or 'pin'
+            currentUser: null,
+            transType: 'deposit', // 'deposit' or 'withdraw'
+            transAmount: "0"
+        };
+
+        // ===================================================================
+        // 가상 모의 서버 (Mock DB)
+        // ===================================================================
+        const MockDB = {
+            accounts: [
+                { studentNo: "01", pin: "1234", balance: 5000, joinDate: "2023-10-01", lastInterestDate: "2023-10-01" },
+                { studentNo: "02", pin: "1111", balance: 12000, joinDate: "2023-10-01", lastInterestDate: new Date(Date.now() - 8*24*60*60*1000).toISOString().split('T')[0] },
+                { studentNo: "03", pin: "0000", balance: 300, joinDate: "2023-10-01", lastInterestDate: "2023-10-15" },
+            ],
+            logs: [],
+            config: { weekly_rate: 5, interest_cycle: 7 },
+            
+            async execute(action, data) {
+                await new Promise(r => setTimeout(r, 600)); 
+
+                if (action === 'login') {
+                    if (data.id === '00' && data.pin === '0000') return { success: true, isTeacher: true };
+                    const user = this.accounts.find(u => u.studentNo === data.id && u.pin === data.pin);
+                    if (!user) return { success: false, message: "번호 또는 비밀번호가 틀렸습니다." };
+                    
+                    let interestPaid = 0;
+                    const today = new Date();
+                    const lastDate = new Date(user.lastInterestDate);
+                    const diffTime = Math.abs(today - lastDate);
+                    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+                    if (diffDays >= this.config.interest_cycle && user.balance > 0) {
+                        interestPaid = Math.floor(user.balance * (this.config.weekly_rate / 100));
+                        user.balance += interestPaid;
+                        user.lastInterestDate = today.toISOString().split('T')[0];
+                        
+                        this.logs.unshift({
+                            date: today.toISOString().split('T')[0],
+                            studentNo: user.studentNo,
+                            type: '이자',
+                            amount: interestPaid,
+                            balance: user.balance
+                        });
+                    }
+
+                    const userLogs = this.logs.filter(l => l.studentNo === user.studentNo).slice(0, 5);
+                    return { success: true, user: user, logs: userLogs, interestPaid: interestPaid };
+                }
+                
+                if (action === 'transaction') {
+                    const user = this.accounts.find(u => u.studentNo === data.id);
+                    if (!user) return { success: false, message: "사용자를 찾을 수 없습니다." };
+                    
+                    const amount = parseInt(data.amount);
+                    if (data.type === 'withdraw' && user.balance < amount) {
+                        return { success: false, message: "잔액이 부족합니다." };
+                    }
+
+                    if (data.type === 'deposit') user.balance += amount;
+                    else if (data.type === 'withdraw') user.balance -= amount;
+
+                    this.logs.unshift({
+                        date: new Date().toISOString().split('T')[0],
+                        studentNo: user.studentNo,
+                        type: data.type === 'deposit' ? '입금' : '출금',
+                        amount: amount,
+                        balance: user.balance
+                    });
+
+                    const userLogs = this.logs.filter(l => l.studentNo === user.studentNo).slice(0, 5);
+                    return { success: true, balance: user.balance, logs: userLogs };
+                }
+
+                if (action === 'teacherData') {
+                    return { success: true, accounts: this.accounts, config: this.config };
+                }
+
+                if (action === 'updateConfig') {
+                    this.config.weekly_rate = data.rate;
+                    this.config.interest_cycle = data.cycle;
+                    return { success: true };
+                }
+
+                return { success: false, message: "알 수 없는 요청" };
+            }
+        };
+
+        // ===================================================================
+        // 커스텀 모달 (팝업창) 시스템 - iframe 미리보기 호환성 해결
+        // ===================================================================
+        function closeCustomModal() {
+            document.getElementById('custom-modal').classList.add('hidden-view');
+        }
+
+        // 일반 알림창 (alert 대체)
+        function showCustomAlert(msg, type='info') {
+            document.getElementById('modal-msg').innerText = msg;
+            
+            const iconEl = document.getElementById('modal-icon');
+            if (type === 'error') {
+                iconEl.className = "w-14 h-14 rounded-full bg-rose-50 text-rose-500 mx-auto flex items-center justify-center mb-4 text-2xl";
+                iconEl.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+            } else if (type === 'success') {
+                iconEl.className = "w-14 h-14 rounded-full bg-emerald-50 text-emerald-500 mx-auto flex items-center justify-center mb-4 text-2xl";
+                iconEl.innerHTML = '<i class="fa-solid fa-check"></i>';
+            } else {
+                iconEl.className = "w-14 h-14 rounded-full bg-blue-50 text-blue-500 mx-auto flex items-center justify-center mb-4 text-2xl";
+                iconEl.innerHTML = '<i class="fa-solid fa-bell"></i>';
+            }
+
+            const btnContainer = document.getElementById('modal-buttons');
+            btnContainer.innerHTML = `
+                <button id="modal-btn-ok" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3.5 rounded-xl font-bold text-sm transition">확인</button>
+            `;
+            document.getElementById('modal-btn-ok').onclick = closeCustomModal;
+            
+            document.getElementById('custom-modal').classList.remove('hidden-view');
+        }
+
+        // 선택창 (confirm 대체)
+        function showCustomConfirm(msg, onConfirmCallback) {
+            document.getElementById('modal-msg').innerText = msg;
+            
+            const iconEl = document.getElementById('modal-icon');
+            iconEl.className = "w-14 h-14 rounded-full bg-blue-50 text-blue-500 mx-auto flex items-center justify-center mb-4 text-2xl";
+            iconEl.innerHTML = '<i class="fa-regular fa-circle-question"></i>';
+
+            const btnContainer = document.getElementById('modal-buttons');
+            btnContainer.innerHTML = `
+                <button id="modal-btn-cancel" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-3.5 rounded-xl font-bold text-sm transition">취소</button>
+                <button id="modal-btn-yes" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3.5 rounded-xl font-bold text-sm transition shadow-md">진행하기</button>
+            `;
+            
+            document.getElementById('modal-btn-cancel').onclick = closeCustomModal;
+            document.getElementById('modal-btn-yes').onclick = () => {
+                closeCustomModal();
+                onConfirmCallback();
+            };
+            
+            document.getElementById('custom-modal').classList.remove('hidden-view');
+        }
+
+        // ===================================================================
+        // 통신 함수
+        // ===================================================================
+        async function apiCall(action, data) {
+            showLoading(true);
+            try {
+                if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.trim() === "") {
+                    const result = await MockDB.execute(action, data);
+                    showLoading(false);
+                    return result;
+                } else {
+                    const response = await fetch(GAS_WEB_APP_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: action, data: data }),
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+                    });
+                    const result = await response.json();
+                    showLoading(false);
+                    return result;
+                }
+            } catch (error) {
+                showLoading(false);
+                console.error("API Error:", error);
+                showCustomAlert("서버 통신 중 오류가 발생했습니다.", "error");
+                return { success: false };
+            }
+        }
+
+        // ===================================================================
+        // UI 조작 및 로직
+        // ===================================================================
+        function switchView(viewId) {
+            ['view-login', 'view-dashboard', 'view-transaction', 'view-teacher'].forEach(id => {
+                document.getElementById(id).classList.add('hidden-view');
+            });
+            document.getElementById(viewId).classList.remove('hidden-view');
+        }
+
+        function showLoading(show, text="처리 중입니다...") {
+            document.getElementById('loading-text').innerText = text;
+            if(show) document.getElementById('loading-overlay').classList.remove('hidden-view');
+            else document.getElementById('loading-overlay').classList.add('hidden-view');
+        }
+
+        function resetLogin() {
+            state.loginId = "";
+            state.loginPin = "";
+            state.inputTarget = 'id';
+            updateLoginDisplay();
+            switchView('view-login');
+        }
+
+        function updateLoginDisplay() {
+            document.getElementById('display-id').innerText = state.loginId.padEnd(2, '_').split('').join(' ');
+            // 비밀번호 동그라미(●) 마스킹 처리 (토스 스타일)
+            document.getElementById('display-pin').innerText = state.loginPin.replace(/./g, '●').padEnd(4, '_').split('').join(' ');
+            
+            // 시각적 강조 효과
+            if(state.inputTarget === 'id') {
+                document.getElementById('display-id').parentElement.classList.add('border-blue-400', 'bg-blue-50/50');
+                document.getElementById('display-pin').parentElement.classList.remove('border-blue-400', 'bg-blue-50/50');
+            } else {
+                document.getElementById('display-id').parentElement.classList.remove('border-blue-400', 'bg-blue-50/50');
+                document.getElementById('display-pin').parentElement.classList.add('border-blue-400', 'bg-blue-50/50');
+            }
+        }
+
+        function inputNumpad(val) {
+            if (val === 'clear') {
+                if (state.inputTarget === 'pin') {
+                    if (state.loginPin.length > 0) state.loginPin = state.loginPin.slice(0, -1);
+                    else state.inputTarget = 'id';
+                } else {
+                    state.loginId = state.loginId.slice(0, -1);
+                }
+            } else {
+                if (state.inputTarget === 'id') {
+                    if (state.loginId.length < 2) state.loginId += val;
+                    if (state.loginId.length === 2) state.inputTarget = 'pin';
+                } else if (state.inputTarget === 'pin') {
+                    if (state.loginPin.length < 4) state.loginPin += val;
+                }
+            }
+            updateLoginDisplay();
+        }
+
+        async function attemptLogin() {
+            if (state.loginId.length < 2 || state.loginPin.length < 4) {
+                showCustomAlert("번호 2자리와 비밀번호 4자리를\n모두 입력해주세요.", "error");
+                return;
+            }
+
+            const res = await apiCall('login', { id: state.loginId, pin: state.loginPin });
+            
+            if (res.success) {
+                if (res.isTeacher) {
+                    showTeacherMode();
+                } else {
+                    state.currentUser = res.user;
+                    renderDashboard(res.user, res.logs);
+                    switchView('view-dashboard');
+                    
+                    if (res.interestPaid && res.interestPaid > 0) {
+                        setTimeout(() => triggerFireworks(res.interestPaid), 500);
+                    }
+                }
+            } else {
+                showCustomAlert(res.message, "error");
+                state.loginPin = "";
+                state.inputTarget = 'pin';
+                updateLoginDisplay();
+            }
+        }
+
+        function logout() {
+            state.currentUser = null;
+            resetLogin();
+        }
+
+        function showTeacherLogin() {
+            showCustomAlert("관리자 로그인 모드입니다.\n\n선생님 전용 번호와 비밀번호를 직접 입력해주세요.");
+            state.loginId = "";
+            state.loginPin = "";
+            state.inputTarget = 'id';
+            updateLoginDisplay();
+        }
+
+        function triggerFireworks(amount) {
+            const duration = 2.5 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#3b82f6', '#60a5fa', '#93c5fd'] });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#3b82f6', '#60a5fa', '#93c5fd'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+            
+            setTimeout(() => {
+                showCustomAlert(`축하합니다!\n이번 주 이자 수익 ${amount} Pect가\n통장에 지급되었습니다!`, "success");
+            }, 500);
+        }
+
+        function renderDashboard(user, logs) {
+            document.getElementById('dash-id').innerText = user.studentNo;
+            document.getElementById('dash-balance').innerText = user.balance.toLocaleString();
+            
+            const logContainer = document.getElementById('dash-logs');
+            logContainer.innerHTML = '';
+            
+            if (logs.length === 0) {
+                logContainer.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-8 text-slate-400">
+                        <i class="fa-solid fa-receipt text-3xl mb-2 opacity-50"></i>
+                        <p class="text-sm font-medium">최근 거래 내역이 없습니다.</p>
+                    </div>`;
+            } else {
+                logs.forEach(log => {
+                    const isWithdraw = log.type === '출금';
+                    const color = isWithdraw ? 'text-slate-800' : 'text-blue-600';
+                    const sign = isWithdraw ? '-' : '+';
+                    const icon = isWithdraw ? '<i class="fa-solid fa-arrow-up text-rose-500"></i>' : '<i class="fa-solid fa-arrow-down text-blue-500"></i>';
+                    
+                    logContainer.innerHTML += `
+                        <div class="flex justify-between items-center p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-sm">
+                                    ${icon}
+                                </div>
+                                <div>
+                                    <p class="font-bold text-slate-700 text-sm">${log.type}</p>
+                                    <p class="text-xs text-slate-400">${log.date}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="${color} font-bold text-base tracking-tight">${sign}${log.amount.toLocaleString()} P</p>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function showDashboard() {
+            switchView('view-dashboard');
+        }
+
+        function showTransaction(type) {
+            state.transType = type;
+            state.transAmount = "0";
+            
+            document.getElementById('trans-title').innerText = type === 'deposit' ? '입금하기' : '출금하기';
+            document.getElementById('trans-action-text').innerText = type === 'deposit' ? '입금' : '출금';
+            
+            document.getElementById('trans-warning').style.opacity = '0';
+            updateTransDisplay();
+            
+            switchView('view-transaction');
+        }
+
+        function inputAmount(val) {
+            if (val === 'clear') {
+                state.transAmount = state.transAmount.slice(0, -1) || "0";
+            } else {
+                if (state.transAmount === "0") state.transAmount = val;
+                else state.transAmount += val;
+                
+                if (parseInt(state.transAmount) > 1000000) state.transAmount = "1000000"; // 한도 100만
+            }
+            updateTransDisplay();
+            checkBalanceWarning();
+        }
+
+        function updateTransDisplay() {
+            document.getElementById('trans-amount').innerText = parseInt(state.transAmount).toLocaleString();
+            
+            // 금액 입력에 따른 색상 강조
+            if(parseInt(state.transAmount) > 0) {
+                document.getElementById('trans-amount').classList.replace('text-slate-800', 'text-blue-600');
+            } else {
+                document.getElementById('trans-amount').classList.replace('text-blue-600', 'text-slate-800');
+            }
+        }
+
+        function checkBalanceWarning() {
+            const warningEl = document.getElementById('trans-warning');
+            if (state.transType === 'withdraw' && parseInt(state.transAmount) > state.currentUser.balance) {
+                warningEl.style.opacity = '1';
+                warningEl.innerText = `출금 가능 잔액: ${state.currentUser.balance.toLocaleString()} P`;
+            } else {
+                warningEl.style.opacity = '0';
+            }
+        }
+
+        async function processTransaction() {
+            const amount = parseInt(state.transAmount);
+            if (amount <= 0) {
+                showCustomAlert("금액을 정확히 입력해주세요.", "error");
+                return;
+            }
+
+            if (state.transType === 'withdraw' && amount > state.currentUser.balance) {
+                showCustomAlert("잔액이 부족하여 출금할 수 없습니다.", "error");
+                return;
+            }
+
+            const actionText = state.transType === 'deposit' ? '입금' : '출금';
+            
+            // 여기서 커스텀 Confirm 창을 띄웁니다! (차단되지 않음)
+            showCustomConfirm(`${amount.toLocaleString()} Pect를\n내 통장에 ${actionText}할까요?`, async () => {
+                
+                const res = await apiCall('transaction', {
+                    id: state.currentUser.studentNo,
+                    type: state.transType,
+                    amount: amount
+                });
+
+                if (res.success) {
+                    state.currentUser.balance = res.balance;
+                    renderDashboard(state.currentUser, res.logs);
+                    showCustomAlert(`정상적으로 ${actionText} 완료되었습니다.`, "success");
+                    showDashboard();
+                } else {
+                    showCustomAlert(res.message, "error");
+                }
+                
+            });
+        }
+
+        async function showTeacherMode() {
+            switchView('view-teacher');
+            await loadTeacherData();
+        }
+
+        async function loadTeacherData() {
+            const res = await apiCall('teacherData', {});
+            if (res.success) {
+                document.getElementById('config-rate').value = res.config.weekly_rate;
+                document.getElementById('config-cycle').value = res.config.interest_cycle;
+                
+                const listEl = document.getElementById('teacher-students-list');
+                listEl.innerHTML = '';
+                
+                const sorted = res.accounts.sort((a,b) => parseInt(a.studentNo) - parseInt(b.studentNo));
+                
+                let totalBankBalance = 0;
+
+                // 총 잔액 요약 추가
+                listEl.innerHTML = `
+                    <div class="bg-slate-800 p-5 rounded-2xl mb-4 text-center shadow-lg relative overflow-hidden">
+                        <i class="fa-solid fa-vault absolute text-6xl text-slate-700 -right-2 -bottom-2 opacity-50"></i>
+                        <span class="text-sm text-slate-300 font-medium block mb-1 relative z-10">은행 전체 보관금</span>
+                        <span class="text-2xl font-black text-white relative z-10 tracking-tight">
+                            ${sorted.reduce((acc, cur) => acc + cur.balance, 0).toLocaleString()} <span class="text-lg">P</span>
+                        </span>
+                    </div>
+                `;
+
+                sorted.forEach(acc => {
+                    totalBankBalance += acc.balance;
+                    listEl.innerHTML += `
+                        <div class="flex justify-between items-center p-4 bg-white border border-slate-100 rounded-2xl mb-3 shadow-sm hover:border-blue-200 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center text-sm">
+                                    ${acc.studentNo}
+                                </div>
+                                <div class="text-left">
+                                    <p class="font-bold text-slate-800 text-sm">학생 계좌</p>
+                                    <p class="text-[11px] text-slate-400">최근이자: ${acc.lastInterestDate}</p>
+                                </div>
+                            </div>
+                            <span class="text-blue-600 font-black text-lg tracking-tight">${acc.balance.toLocaleString()} <span class="text-sm">P</span></span>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        async function saveConfig() {
+            const rate = document.getElementById('config-rate').value;
+            const cycle = document.getElementById('config-cycle').value;
+            
+            // 모의 환경용 (UI 갱신 목적)
+            if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.trim() === "") {
+                MockDB.config.weekly_rate = rate;
+                MockDB.config.interest_cycle = cycle;
+                showCustomAlert("이자 설정이 저장되었습니다.\n(모의 환경)", "success");
+                return;
+            }
+
+            const res = await apiCall('updateConfig', { rate: rate, cycle: cycle });
+            if (res.success) showCustomAlert("이자 설정이 저장되었습니다.", "success");
+            else showCustomAlert("설정 저장 실패", "error");
+        }
+
+        // 초기화
+        resetLogin();
+
+    </script>
+</body>
+</html>
