@@ -14,7 +14,7 @@
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Share+Tech+Mono&display=swap');
         
         body {
-            background-color: #f3f4f6; /* 아주 연한 회색 (모바일 앱 배경 느낌) */
+            background-color: #f3f4f6;
             color: #1e293b;
             font-family: 'Noto Sans KR', sans-serif;
             touch-action: manipulation;
@@ -26,12 +26,10 @@
             letter-spacing: 0.1em;
         }
 
-        /* 부드러운 스크롤바 */
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
 
-        /* 모달 배경 블러 효과 */
         .modal-overlay {
             background-color: rgba(0, 0, 0, 0.4);
             backdrop-filter: blur(4px);
@@ -45,14 +43,13 @@
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         
-        /* 숨김 처리 클래스 */
         .hidden-view { display: none !important; }
     </style>
 </head>
 <body class="h-screen w-screen flex items-center justify-center p-0 sm:p-4">
 
-    <!-- 메인 앱 컨테이너 (모바일 화면 비율) -->
-    <div class="w-full h-full sm:max-w-[400px] sm:h-[850px] bg-white sm:rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.08)] flex flex-col overflow-hidden relative border-0 sm:border-[6px] border-slate-100">
+    <!-- 메인 앱 컨테이너 -->
+    <div class="w-full h-full sm:max-w-[400px] sm:h-[850px] sm:max-h-[90vh] bg-white sm:rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.08)] flex flex-col overflow-hidden relative border-0 sm:border-[6px] border-slate-100">
         
         <!-- 상단 헤더 -->
         <div class="px-6 pt-8 pb-4 bg-white flex justify-between items-center z-10 sticky top-0">
@@ -60,7 +57,7 @@
                 <i class="fa-solid fa-piggy-bank text-2xl"></i>
                 <span>퍼펙트 은행</span>
             </div>
-            <button id="btn-teacher-mode" class="w-10 h-10 rounded-full bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-colors flex items-center justify-center" onclick="showTeacherLogin()">
+            <button class="w-10 h-10 rounded-full bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-colors flex items-center justify-center" onclick="showTeacherLogin()">
                 <i class="fa-solid fa-user-tie"></i>
             </button>
         </div>
@@ -75,12 +72,10 @@
                 <p class="text-slate-500 text-sm mb-10">학생번호와 비밀번호를 입력하세요.</p>
                 
                 <div class="w-full max-w-[260px] space-y-4">
-                    <!-- 학생번호 입력칸 -->
                     <div class="bg-slate-50 p-4 rounded-2xl flex justify-between items-center border border-slate-100">
                         <span class="text-slate-500 font-bold text-sm">학생 번호</span>
                         <span id="display-id" class="lcd-font text-2xl text-blue-600 font-bold">_ _</span>
                     </div>
-                    <!-- 비밀번호 입력칸 -->
                     <div class="bg-slate-50 p-4 rounded-2xl flex justify-between items-center border border-slate-100">
                         <span class="text-slate-500 font-bold text-sm">비밀 번호</span>
                         <span id="display-pin" class="text-2xl text-blue-600 font-black tracking-[0.2em] mt-1">_ _ _ _</span>
@@ -88,21 +83,20 @@
                 </div>
             </div>
             
-            <!-- 숫자 키패드 (토스 스타일) -->
             <div class="px-4 pb-8 pt-2 bg-white">
                 <div class="grid grid-cols-3 gap-y-2 gap-x-2">
-                    <button onclick="inputNumpad('1')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">1</button>
-                    <button onclick="inputNumpad('2')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">2</button>
-                    <button onclick="inputNumpad('3')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">3</button>
-                    <button onclick="inputNumpad('4')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">4</button>
-                    <button onclick="inputNumpad('5')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">5</button>
-                    <button onclick="inputNumpad('6')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">6</button>
-                    <button onclick="inputNumpad('7')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">7</button>
-                    <button onclick="inputNumpad('8')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">8</button>
-                    <button onclick="inputNumpad('9')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">9</button>
-                    <button onclick="inputNumpad('clear')" class="text-slate-400 text-lg py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-bold"><i class="fa-solid fa-delete-left"></i></button>
-                    <button onclick="inputNumpad('0')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 active:bg-slate-200 transition font-medium">0</button>
-                    <button onclick="attemptLogin()" class="text-blue-600 text-lg py-4 rounded-2xl hover:bg-blue-50 active:bg-blue-100 transition font-bold">확인</button>
+                    <button onclick="inputNumpad('1')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 transition font-medium">1</button>
+                    <button onclick="inputNumpad('2')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 transition font-medium">2</button>
+                    <button onclick="inputNumpad('3')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 transition font-medium">3</button>
+                    <button onclick="inputNumpad('4')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 transition font-medium">4</button>
+                    <button onclick="inputNumpad('5')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 transition font-medium">5</button>
+                    <button onclick="inputNumpad('6')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 transition font-medium">6</button>
+                    <button onclick="inputNumpad('7')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 transition font-medium">7</button>
+                    <button onclick="inputNumpad('8')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 transition font-medium">8</button>
+                    <button onclick="inputNumpad('9')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 transition font-medium">9</button>
+                    <button onclick="inputNumpad('clear')" class="text-slate-400 text-lg py-4 rounded-2xl hover:bg-slate-100 transition font-bold"><i class="fa-solid fa-delete-left"></i></button>
+                    <button onclick="inputNumpad('0')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-slate-100 transition font-medium">0</button>
+                    <button onclick="attemptLogin()" class="text-blue-600 text-lg py-4 rounded-2xl hover:bg-blue-50 transition font-bold">확인</button>
                 </div>
             </div>
         </div>
@@ -118,26 +112,24 @@
                     <button onclick="logout()" class="text-slate-400 bg-slate-100 px-3 py-1.5 rounded-full text-xs font-bold hover:bg-slate-200 transition">로그아웃</button>
                 </div>
 
-                <!-- 잔액 카드 -->
                 <div class="bg-blue-600 rounded-2xl p-6 text-white shadow-[0_10px_20px_rgba(37,99,235,0.2)] mb-2 relative overflow-hidden">
                     <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-5 rounded-full -mr-10 -mt-10 pointer-events-none"></div>
                     <p class="text-blue-100 font-medium text-sm mb-2 opacity-80">현재 잔액 (Pect)</p>
                     <div class="flex items-baseline gap-1">
-                        <span class="lcd-font text-4xl font-bold tracking-tight" id="dash-balance">0</span>
+                        <span class="lcd-font text-4xl font-bold tracking-tight" id="dash-balance">0.0</span>
                         <span class="text-lg font-bold text-blue-200">P</span>
                     </div>
                 </div>
             </div>
 
-            <!-- 하단 버튼 (입출금) -->
             <div class="px-6 py-5 grid grid-cols-2 gap-3">
-                <button onclick="showTransaction('deposit')" class="bg-white text-slate-700 py-4 rounded-2xl shadow-sm border border-slate-100 font-bold flex flex-col items-center justify-center gap-2 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-100 transition group">
+                <button onclick="showTransaction('deposit')" class="bg-white text-slate-700 py-4 rounded-2xl shadow-sm border border-slate-100 font-bold flex flex-col items-center justify-center gap-2 hover:bg-blue-50 hover:text-blue-600 transition group">
                     <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center group-hover:bg-blue-100 transition">
                         <i class="fa-solid fa-arrow-down-long text-xl"></i>
                     </div>
                     입금하기
                 </button>
-                <button onclick="showTransaction('withdraw')" class="bg-white text-slate-700 py-4 rounded-2xl shadow-sm border border-slate-100 font-bold flex flex-col items-center justify-center gap-2 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-100 transition group">
+                <button onclick="showTransaction('withdraw')" class="bg-white text-slate-700 py-4 rounded-2xl shadow-sm border border-slate-100 font-bold flex flex-col items-center justify-center gap-2 hover:bg-rose-50 hover:text-rose-600 transition group">
                     <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center group-hover:bg-rose-100 transition">
                         <i class="fa-solid fa-arrow-up-long text-xl"></i>
                     </div>
@@ -145,11 +137,10 @@
                 </button>
             </div>
 
-            <!-- 최근 거래 내역 -->
             <div class="flex-1 bg-white mt-2 rounded-t-3xl p-6 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex flex-col">
                 <h3 class="text-slate-800 font-bold text-base mb-4">최근 거래 내역</h3>
                 <div class="flex-1 overflow-y-auto space-y-4" id="dash-logs">
-                    <!-- 거래 내역 아이템 템플릿 -->
+                    <!-- 렌더링 -->
                 </div>
             </div>
         </div>
@@ -171,11 +162,10 @@
                         <span id="trans-amount" class="lcd-font text-5xl font-bold text-slate-800">0</span>
                         <span class="text-2xl font-bold text-slate-400">P</span>
                     </div>
-                    <p id="trans-warning" class="text-rose-500 font-bold text-sm h-5 opacity-0 transition-opacity">잔액이 부족합니다.</p>
+                    <p id="trans-warning" class="text-rose-500 font-bold text-sm h-5 opacity-0 transition-opacity">출금 가능 잔액이 부족합니다.</p>
                 </div>
             </div>
             
-            <!-- 숫자 키패드 -->
             <div class="px-4 pb-8 bg-slate-50 pt-4 rounded-t-3xl">
                 <div class="grid grid-cols-3 gap-y-2 gap-x-2">
                     <button onclick="inputAmount('1')" class="text-slate-700 text-2xl py-4 rounded-2xl hover:bg-white hover:shadow-sm transition font-medium">1</button>
@@ -194,14 +184,13 @@
             </div>
         </div>
 
-        <!-- 4. 은행장(교사) 모드 스크린 -->
+        <!-- 4. 관리자 모드 -->
         <div id="view-teacher" class="hidden-view flex-1 flex flex-col bg-slate-50 z-10">
             <div class="px-6 pt-4 pb-2 flex justify-between items-center bg-white shadow-sm z-20">
                 <h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-user-shield text-blue-500 mr-2"></i>관리자 모드</h2>
                 <button onclick="logout()" class="text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full text-xs font-bold hover:bg-slate-200">닫기</button>
             </div>
 
-            <!-- 설정 영역 -->
             <div class="p-6 pb-2">
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
                     <h3 class="text-sm text-slate-800 font-bold mb-4 flex items-center gap-2">
@@ -210,39 +199,34 @@
                     <div class="flex gap-3 items-end">
                         <div class="flex-1">
                             <label class="text-xs text-slate-500 font-medium block mb-1">주간 이율 (%)</label>
-                            <input type="number" id="config-rate" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800 font-bold text-center outline-none focus:border-blue-400 transition">
+                            <input type="number" id="config-rate" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800 font-bold text-center outline-none focus:border-blue-400">
                         </div>
                         <div class="flex-1">
                             <label class="text-xs text-slate-500 font-medium block mb-1">지급 주기 (일)</label>
-                            <input type="number" id="config-cycle" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800 font-bold text-center outline-none focus:border-blue-400 transition">
+                            <input type="number" id="config-cycle" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800 font-bold text-center outline-none focus:border-blue-400">
                         </div>
                         <button onclick="saveConfig()" class="bg-slate-800 hover:bg-slate-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md transition">저장</button>
                     </div>
                 </div>
             </div>
 
-            <!-- 학생 잔액 목록 -->
             <div class="flex-1 flex flex-col min-h-0 px-6 pb-6">
                 <div class="flex justify-between items-center mb-3 mt-2">
                     <h3 class="text-sm text-slate-800 font-bold">전체 학생 현황</h3>
                     <button onclick="loadTeacherData()" class="text-blue-500 text-xs font-bold bg-blue-50 px-3 py-1.5 rounded-full hover:bg-blue-100 transition"><i class="fa-solid fa-rotate-right mr-1"></i>새로고침</button>
                 </div>
-                <div class="flex-1 overflow-y-auto" id="teacher-students-list">
-                    <!-- 목록 렌더링 영역 -->
-                </div>
+                <div class="flex-1 overflow-y-auto" id="teacher-students-list"></div>
             </div>
         </div>
 
-        <!-- 커스텀 알림 모달 (alert, confirm 대체용) -->
+        <!-- 커스텀 모달 -->
         <div id="custom-modal" class="hidden-view fixed inset-0 z-50 flex items-center justify-center modal-overlay p-6">
             <div class="bg-white rounded-[2rem] p-6 w-full max-w-[320px] shadow-2xl modal-content flex flex-col text-center border border-slate-100">
                 <div id="modal-icon" class="w-14 h-14 rounded-full bg-blue-50 text-blue-500 mx-auto flex items-center justify-center mb-4 text-2xl">
                     <i class="fa-solid fa-bell"></i>
                 </div>
-                <h3 id="modal-msg" class="text-slate-800 font-bold text-[15px] leading-relaxed mb-6 whitespace-pre-line break-keep">메시지 내용</h3>
-                <div id="modal-buttons" class="flex gap-2 w-full mt-auto">
-                    <!-- 버튼들이 동적으로 추가됩니다 -->
-                </div>
+                <h3 id="modal-msg" class="text-slate-800 font-bold text-[15px] leading-relaxed mb-6 whitespace-pre-line break-keep">메시지</h3>
+                <div id="modal-buttons" class="flex gap-2 w-full mt-auto"></div>
             </div>
         </div>
 
@@ -251,7 +235,6 @@
             <div class="w-12 h-12 border-4 border-blue-100 border-t-blue-500 rounded-full animate-spin mb-4"></div>
             <p class="text-slate-600 font-bold text-sm" id="loading-text">처리 중입니다...</p>
         </div>
-
     </div>
 
     <script>
@@ -260,31 +243,29 @@
          * 환경 설정 (배포 시 URL 변경 필수)
          * -------------------------------------------------------------------
          */
-        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx4Kw2pMWGtayqUu--Di5TpOdDwL-UgRWkadcHx_p34XEx_oyGOtBw9OBOSpPOvYDY/exec"; 
+        // 여기에 선생님의 Google Apps Script 새 웹앱 URL을 꼭 다시 넣어주세요!
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxfNcxAC8tH8yn7z8cXGo0R3b4LANRjZJnLK9Au-S7jZJwX98A9JWRM1SAhVgh4XIQ/exec"; 
         
-        // ===================================================================
-        // 상태 관리 (State)
-        // ===================================================================
         let state = {
             loginId: "",
             loginPin: "",
-            inputTarget: 'id', // 'id' or 'pin'
+            inputTarget: 'id',
             currentUser: null,
-            transType: 'deposit', // 'deposit' or 'withdraw'
+            transType: 'deposit',
             transAmount: "0"
         };
 
-        // ===================================================================
-        // 가상 모의 서버 (Mock DB)
-        // ===================================================================
+        // 소수점 1자리 렌더링을 위한 유틸 함수
+        function formatBalance(num) {
+            return Number(num).toLocaleString('ko-KR', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+        }
+
         const MockDB = {
             accounts: [
-                { studentNo: "01", pin: "1234", balance: 5000, joinDate: "2023-10-01", lastInterestDate: "2023-10-01" },
-                { studentNo: "02", pin: "1111", balance: 12000, joinDate: "2023-10-01", lastInterestDate: new Date(Date.now() - 8*24*60*60*1000).toISOString().split('T')[0] },
-                { studentNo: "03", pin: "0000", balance: 300, joinDate: "2023-10-01", lastInterestDate: "2023-10-15" },
+                { studentNo: "01", pin: "1234", balance: 50.0, joinDate: "2026-03-16", lastInterestDate: "2026-03-16" },
             ],
             logs: [],
-            config: { weekly_rate: 5, interest_cycle: 7 },
+            config: { weekly_rate: 20, interest_cycle: 7 },
             
             async execute(action, data) {
                 await new Promise(r => setTimeout(r, 600)); 
@@ -297,38 +278,36 @@
                     let interestPaid = 0;
                     const today = new Date();
                     const lastDate = new Date(user.lastInterestDate);
-                    const diffTime = Math.abs(today - lastDate);
+                    
+                    const diffTime = Math.abs(new Date(today.getFullYear(), today.getMonth(), today.getDate()) - new Date(lastDate.getFullYear(), lastDate.getMonth(), lastDate.getDate()));
                     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
-                    if (diffDays >= this.config.interest_cycle && user.balance > 0) {
-                        interestPaid = Math.floor(user.balance * (this.config.weekly_rate / 100));
-                        user.balance += interestPaid;
+                    if (diffDays >= this.config.interest_cycle) {
+                        if (user.balance > 0) {
+                            interestPaid = Math.round(user.balance * (this.config.weekly_rate / 100) * 10) / 10;
+                            user.balance = Math.round((user.balance + interestPaid) * 10) / 10;
+                        }
                         user.lastInterestDate = today.toISOString().split('T')[0];
-                        
-                        this.logs.unshift({
-                            date: today.toISOString().split('T')[0],
-                            studentNo: user.studentNo,
-                            type: '이자',
-                            amount: interestPaid,
-                            balance: user.balance
-                        });
                     }
 
-                    const userLogs = this.logs.filter(l => l.studentNo === user.studentNo).slice(0, 5);
-                    return { success: true, user: user, logs: userLogs, interestPaid: interestPaid };
+                    return { success: true, user: user, logs: this.logs, interestPaid: interestPaid };
                 }
                 
                 if (action === 'transaction') {
                     const user = this.accounts.find(u => u.studentNo === data.id);
-                    if (!user) return { success: false, message: "사용자를 찾을 수 없습니다." };
-                    
                     const amount = parseInt(data.amount);
-                    if (data.type === 'withdraw' && user.balance < amount) {
-                        return { success: false, message: "잔액이 부족합니다." };
+                    
+                    const withdrawableBalance = Math.floor(user.balance);
+                    if (data.type === 'withdraw' && withdrawableBalance < amount) {
+                        return { success: false, message: `출금 가능 잔액(${withdrawableBalance}P)이 부족합니다.` };
                     }
 
-                    if (data.type === 'deposit') user.balance += amount;
-                    else if (data.type === 'withdraw') user.balance -= amount;
+                    if (data.type === 'deposit') {
+                        if(user.balance <= 0 && amount > 0) user.lastInterestDate = new Date().toISOString().split('T')[0];
+                        user.balance = Math.round((user.balance + amount) * 10) / 10;
+                    } else if (data.type === 'withdraw') {
+                        user.balance = Math.round((user.balance - amount) * 10) / 10;
+                    }
 
                     this.logs.unshift({
                         date: new Date().toISOString().split('T')[0],
@@ -338,32 +317,16 @@
                         balance: user.balance
                     });
 
-                    const userLogs = this.logs.filter(l => l.studentNo === user.studentNo).slice(0, 5);
-                    return { success: true, balance: user.balance, logs: userLogs };
+                    return { success: true, balance: user.balance, logs: this.logs.slice(0, 5) };
                 }
-
-                if (action === 'teacherData') {
-                    return { success: true, accounts: this.accounts, config: this.config };
-                }
-
-                if (action === 'updateConfig') {
-                    this.config.weekly_rate = data.rate;
-                    this.config.interest_cycle = data.cycle;
-                    return { success: true };
-                }
-
                 return { success: false, message: "알 수 없는 요청" };
             }
         };
 
-        // ===================================================================
-        // 커스텀 모달 (팝업창) 시스템 - iframe 미리보기 호환성 해결
-        // ===================================================================
         function closeCustomModal() {
             document.getElementById('custom-modal').classList.add('hidden-view');
         }
 
-        // 일반 알림창 (alert 대체)
         function showCustomAlert(msg, type='info') {
             document.getElementById('modal-msg').innerText = msg;
             
@@ -380,15 +343,11 @@
             }
 
             const btnContainer = document.getElementById('modal-buttons');
-            btnContainer.innerHTML = `
-                <button id="modal-btn-ok" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3.5 rounded-xl font-bold text-sm transition">확인</button>
-            `;
+            btnContainer.innerHTML = `<button id="modal-btn-ok" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3.5 rounded-xl font-bold text-sm transition">확인</button>`;
             document.getElementById('modal-btn-ok').onclick = closeCustomModal;
-            
             document.getElementById('custom-modal').classList.remove('hidden-view');
         }
 
-        // 선택창 (confirm 대체)
         function showCustomConfirm(msg, onConfirmCallback) {
             document.getElementById('modal-msg').innerText = msg;
             
@@ -407,13 +366,9 @@
                 closeCustomModal();
                 onConfirmCallback();
             };
-            
             document.getElementById('custom-modal').classList.remove('hidden-view');
         }
 
-        // ===================================================================
-        // 통신 함수
-        // ===================================================================
         async function apiCall(action, data) {
             showLoading(true);
             try {
@@ -433,15 +388,11 @@
                 }
             } catch (error) {
                 showLoading(false);
-                console.error("API Error:", error);
                 showCustomAlert("서버 통신 중 오류가 발생했습니다.", "error");
                 return { success: false };
             }
         }
 
-        // ===================================================================
-        // UI 조작 및 로직
-        // ===================================================================
         function switchView(viewId) {
             ['view-login', 'view-dashboard', 'view-transaction', 'view-teacher'].forEach(id => {
                 document.getElementById(id).classList.add('hidden-view');
@@ -465,10 +416,8 @@
 
         function updateLoginDisplay() {
             document.getElementById('display-id').innerText = state.loginId.padEnd(2, '_').split('').join(' ');
-            // 비밀번호 동그라미(●) 마스킹 처리 (토스 스타일)
             document.getElementById('display-pin').innerText = state.loginPin.replace(/./g, '●').padEnd(4, '_').split('').join(' ');
             
-            // 시각적 강조 효과
             if(state.inputTarget === 'id') {
                 document.getElementById('display-id').parentElement.classList.add('border-blue-400', 'bg-blue-50/50');
                 document.getElementById('display-pin').parentElement.classList.remove('border-blue-400', 'bg-blue-50/50');
@@ -514,7 +463,7 @@
                     switchView('view-dashboard');
                     
                     if (res.interestPaid && res.interestPaid > 0) {
-                        setTimeout(() => triggerFireworks(res.interestPaid), 500);
+                        setTimeout(() => triggerFireworks(formatBalance(res.interestPaid)), 500);
                     }
                 }
             } else {
@@ -555,7 +504,7 @@
 
         function renderDashboard(user, logs) {
             document.getElementById('dash-id').innerText = user.studentNo;
-            document.getElementById('dash-balance').innerText = user.balance.toLocaleString();
+            document.getElementById('dash-balance').innerText = formatBalance(user.balance);
             
             const logContainer = document.getElementById('dash-logs');
             logContainer.innerHTML = '';
@@ -585,7 +534,7 @@
                                 </div>
                             </div>
                             <div class="text-right">
-                                <p class="${color} font-bold text-base tracking-tight">${sign}${log.amount.toLocaleString()} P</p>
+                                <p class="${color} font-bold text-base tracking-tight">${sign}${formatBalance(log.amount)} P</p>
                             </div>
                         </div>
                     `;
@@ -617,7 +566,7 @@
                 if (state.transAmount === "0") state.transAmount = val;
                 else state.transAmount += val;
                 
-                if (parseInt(state.transAmount) > 1000000) state.transAmount = "1000000"; // 한도 100만
+                if (parseInt(state.transAmount) > 100000) state.transAmount = "100000"; 
             }
             updateTransDisplay();
             checkBalanceWarning();
@@ -626,7 +575,6 @@
         function updateTransDisplay() {
             document.getElementById('trans-amount').innerText = parseInt(state.transAmount).toLocaleString();
             
-            // 금액 입력에 따른 색상 강조
             if(parseInt(state.transAmount) > 0) {
                 document.getElementById('trans-amount').classList.replace('text-slate-800', 'text-blue-600');
             } else {
@@ -636,9 +584,11 @@
 
         function checkBalanceWarning() {
             const warningEl = document.getElementById('trans-warning');
-            if (state.transType === 'withdraw' && parseInt(state.transAmount) > state.currentUser.balance) {
+            const withdrawable = Math.floor(state.currentUser.balance); // 소수점 버린 정수 잔액만 출금 가능
+            
+            if (state.transType === 'withdraw' && parseInt(state.transAmount) > withdrawable) {
                 warningEl.style.opacity = '1';
-                warningEl.innerText = `출금 가능 잔액: ${state.currentUser.balance.toLocaleString()} P`;
+                warningEl.innerText = `출금 가능 잔액: ${withdrawable.toLocaleString()} P (소수점 출금 불가)`;
             } else {
                 warningEl.style.opacity = '0';
             }
@@ -651,14 +601,14 @@
                 return;
             }
 
-            if (state.transType === 'withdraw' && amount > state.currentUser.balance) {
-                showCustomAlert("잔액이 부족하여 출금할 수 없습니다.", "error");
+            const withdrawable = Math.floor(state.currentUser.balance);
+            if (state.transType === 'withdraw' && amount > withdrawable) {
+                showCustomAlert("소수점을 제외한 출금 가능 잔액이 부족합니다.", "error");
                 return;
             }
 
             const actionText = state.transType === 'deposit' ? '입금' : '출금';
             
-            // 여기서 커스텀 Confirm 창을 띄웁니다! (차단되지 않음)
             showCustomConfirm(`${amount.toLocaleString()} Pect를\n내 통장에 ${actionText}할까요?`, async () => {
                 
                 const res = await apiCall('transaction', {
@@ -694,16 +644,14 @@
                 listEl.innerHTML = '';
                 
                 const sorted = res.accounts.sort((a,b) => parseInt(a.studentNo) - parseInt(b.studentNo));
-                
                 let totalBankBalance = 0;
 
-                // 총 잔액 요약 추가
                 listEl.innerHTML = `
                     <div class="bg-slate-800 p-5 rounded-2xl mb-4 text-center shadow-lg relative overflow-hidden">
                         <i class="fa-solid fa-vault absolute text-6xl text-slate-700 -right-2 -bottom-2 opacity-50"></i>
                         <span class="text-sm text-slate-300 font-medium block mb-1 relative z-10">은행 전체 보관금</span>
                         <span class="text-2xl font-black text-white relative z-10 tracking-tight">
-                            ${sorted.reduce((acc, cur) => acc + cur.balance, 0).toLocaleString()} <span class="text-lg">P</span>
+                            ${formatBalance(sorted.reduce((acc, cur) => acc + cur.balance, 0))} <span class="text-lg">P</span>
                         </span>
                     </div>
                 `;
@@ -721,7 +669,7 @@
                                     <p class="text-[11px] text-slate-400">최근이자: ${acc.lastInterestDate}</p>
                                 </div>
                             </div>
-                            <span class="text-blue-600 font-black text-lg tracking-tight">${acc.balance.toLocaleString()} <span class="text-sm">P</span></span>
+                            <span class="text-blue-600 font-black text-lg tracking-tight">${formatBalance(acc.balance)} <span class="text-sm">P</span></span>
                         </div>
                     `;
                 });
@@ -732,7 +680,6 @@
             const rate = document.getElementById('config-rate').value;
             const cycle = document.getElementById('config-cycle').value;
             
-            // 모의 환경용 (UI 갱신 목적)
             if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.trim() === "") {
                 MockDB.config.weekly_rate = rate;
                 MockDB.config.interest_cycle = cycle;
@@ -745,7 +692,6 @@
             else showCustomAlert("설정 저장 실패", "error");
         }
 
-        // 초기화
         resetLogin();
 
     </script>
